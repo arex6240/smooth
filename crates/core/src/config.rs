@@ -182,6 +182,7 @@ pub struct Bar {
     /// App icon size in device-independent pixels.
     pub icon_size: f32,
     pub magnify: bool,
+    pub icon_hop: bool,
     pub middle_click_closes: bool,
     pub labels: bool,
     pub disk: DiskShows,
@@ -332,6 +333,7 @@ impl Default for Bar {
             reserve_space: true,
             icon_size: 26.0,
             magnify: true,
+            icon_hop: true,
             middle_click_closes: false,
             labels: true,
             disk: DiskShows::Free,
@@ -464,6 +466,17 @@ mod tests {
         let saved = Config::parse(&toml::to_string_pretty(&c).unwrap());
         assert!(saved.bar.middle_click_closes);
         assert!(!saved.bar.magnify);
+    }
+
+    #[test]
+    fn icon_hop_defaults_on_and_remembers_a_separate_choice() {
+        let mut c = Config::parse("[bar]\nmagnify = false");
+        assert!(c.bar.icon_hop);
+        c.bar.icon_hop = false;
+        c.bar.magnify = true;
+        let saved = Config::parse(&toml::to_string_pretty(&c).unwrap());
+        assert!(!saved.bar.icon_hop);
+        assert!(saved.bar.magnify);
     }
 
     #[test]

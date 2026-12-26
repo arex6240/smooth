@@ -798,6 +798,9 @@ impl App {
     }
     /// The icon hops until the app has a new window, or it takes too long.
     pub fn starts(&mut self, id: &str) {
+        if !self.st.cfg.bar.icon_hop {
+            return;
+        }
         let had = self.open_windows(id);
         self.starting.retain(|s| s.0 != id);
         // An app that is open already may only come to the front.
@@ -808,6 +811,10 @@ impl App {
         self.st.tasks.iter().find(|t| t.id == id).map_or(0, |t| t.windows.len())
     }
     fn hop(&mut self) {
+        if !self.st.cfg.bar.icon_hop {
+            self.starting.clear();
+            return;
+        }
         let mut list = std::mem::take(&mut self.starting);
         list.retain_mut(|(id, had, left)| {
             let on = *left > 0 && self.open_windows(id) <= *had;
